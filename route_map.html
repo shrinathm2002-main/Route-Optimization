@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/bootstrap/3.0.0/css/bootstrap-glyphicons.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_1c87fe76705c6a64097b578a17adfd41 {
+                    position: relative;
+                    width: 100.0%;
+                    height: 100.0%;
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>#map {
+                position:absolute;
+                top:0;
+                bottom:0;
+                right:0;
+                left:0;
+                }
+            </style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+    <script src="https://cdn.jsdelivr.net/npm/leaflet-ant-path@1.1.2/dist/leaflet-ant-path.min.js"></script>
+</head>
+<body>
+    
+    
+    <div style="position: fixed; 
+            bottom: 50px; right: 50px; width: 250px; height: 200px; 
+            background-color: white; border:2px solid grey; z-index:9999; 
+            font-size:14px; padding: 10px">
+    
+    <p style="margin: 0 0 10px 0; font-weight: bold;">Route Visualization Legend</p>
+    
+    <p style="margin: 5px 0;">
+        <span style="color: blue;">●</span> Hotels (Feeder pickup)
+    </p>
+    <p style="margin: 5px 0;">
+        <span style="color: orange;">●</span> Final Pickup Hotel (All feeders converge here)
+    </p>
+    <p style="margin: 5px 0;">
+        <span style="color: green;">●</span> Marina Bay Sands (Destination)
+    </p>
+    
+    <p style="margin: 10px 0 5px 0; font-weight: bold;">Route Colors:</p>
+    <p style="margin: 5px 0;">
+        <span style="color: red; font-weight: bold;">━━━</span> Feeder Van Routes
+    </p>
+    <p style="margin: 5px 0;">
+        <span style="color: darkblue; font-weight: bold;">━━━</span> Coach Bus Route
+    </p>
+    </div>
+    
+    
+            <div class="folium-map" id="map_1c87fe76705c6a64097b578a17adfd41" ></div>
+        
+
+    <div style="position: fixed; 
+            top: 10px; left: 10px; width: 320px; 
+            background-color: white; border: 3px solid #2196F3; z-index: 9998; 
+            font-size: 13px; padding: 15px; border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+        
+        <h3 style="margin: 0 0 12px 0; color: #2196F3; font-size: 16px; border-bottom: 2px solid #2196F3; padding-bottom: 8px;">
+            📊 Journey Summary
+        </h3>
+        
+        <div style="margin-bottom: 10px;">
+            <strong>🚐 FEEDER VANS:</strong>
+            <div style="background-color: #f5f5f5; padding: 8px; border-radius: 3px; margin-top: 5px;">
+                <p style="margin: 3px 0;">Distance: <strong>29.61 km</strong></p>
+                <p style="margin: 3px 0;">Time: <strong>38.1 min</strong></p>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 10px;">
+            <strong>🚌 COACH BUSES:</strong>
+            <div style="background-color: #f5f5f5; padding: 8px; border-radius: 3px; margin-top: 5px;">
+                <p style="margin: 3px 0;">Distance: <strong>37.18 km</strong></p>
+                <p style="margin: 3px 0;">Time: <strong>27.9 min</strong></p>
+            </div>
+        </div>
+        
+        <div style="border-top: 2px solid #2196F3; padding-top: 10px; margin-top: 10px;">
+            <p style="margin: 5px 0;"><strong>📍 Total Distance:</strong> 66.79 km</p>
+            <p style="margin: 5px 0;"><strong>💰 Total Cost:</strong> SGD 34.91</p>
+            <p style="margin: 5px 0; color: #4CAF50;"><strong>✓ Cost/Passenger:</strong> SGD 0.39</p>
+        </div>
+    </div>
+    </body>
+<script>
+    
+    
+            var map_1c87fe76705c6a64097b578a17adfd41 = L.map(
+                "map_1c87fe76705c6a64097b578a17adfd41",
+                {
+                    center: [1.35735, 103.94091666666667],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 12,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_107d6ff036c2bf14842f38ef2dec6d34 = L.tileLayer(
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+                {
+  "minZoom": 0,
+  "maxZoom": 19,
+  "maxNativeZoom": 19,
+  "noWrap": false,
+  "attribution": "\u0026copy; \u003ca href=\"https://www.openstreetmap.org/copyright\"\u003eOpenStreetMap\u003c/a\u003e contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_107d6ff036c2bf14842f38ef2dec6d34.addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var marker_02c9e7bf9abf3c8397769d294f26206c = L.marker(
+                [1.3581, 103.9875],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_6b6e93a871e043e316028c8ec122301e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "orange",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_2d1020e384e6dd98c76423cc0a6ef90f = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f6fdc9dcd7759f2d24ac634ec92e5606 = $(`<div id="html_f6fdc9dcd7759f2d24ac634ec92e5606" style="width: 100.0%; height: 100.0%;">Changi Airport Hotel<br/>Passengers: 51</div>`)[0];
+                popup_2d1020e384e6dd98c76423cc0a6ef90f.setContent(html_f6fdc9dcd7759f2d24ac634ec92e5606);
+            
+        
+
+        marker_02c9e7bf9abf3c8397769d294f26206c.bindPopup(popup_2d1020e384e6dd98c76423cc0a6ef90f)
+        ;
+
+        
+    
+    
+            marker_02c9e7bf9abf3c8397769d294f26206c.bindTooltip(
+                `<div>
+                     Changi Airport Hotel (51 pax)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_02c9e7bf9abf3c8397769d294f26206c.setIcon(icon_6b6e93a871e043e316028c8ec122301e);
+            
+    
+            var marker_f6604949d867f87e28e441bae7480157 = L.marker(
+                [1.3581, 103.9875],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var div_icon_8bc613e9275041ef67ea6b5a6336a55c = L.divIcon({
+  "html": "\n                \u003cdiv style=\"font-size: 12px; color: black; font-weight: bold;\"\u003e\n                    Changi Airport Hotel\u003cbr/\u003e51 pax\n                \u003c/div\u003e\n            ",
+  "className": "empty",
+});
+        
+    
+        var popup_fed43600f139ba5d050b865809324f76 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ea47da8fb93104c24c362d7b012e6f61 = $(`<div id="html_ea47da8fb93104c24c362d7b012e6f61" style="width: 100.0%; height: 100.0%;">Changi Airport Hotel</div>`)[0];
+                popup_fed43600f139ba5d050b865809324f76.setContent(html_ea47da8fb93104c24c362d7b012e6f61);
+            
+        
+
+        marker_f6604949d867f87e28e441bae7480157.bindPopup(popup_fed43600f139ba5d050b865809324f76)
+        ;
+
+        
+    
+    
+                marker_f6604949d867f87e28e441bae7480157.setIcon(div_icon_8bc613e9275041ef67ea6b5a6336a55c);
+            
+    
+            var marker_83ba71cb2629315f3297c02c08958859 = L.marker(
+                [1.345, 103.96],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_2ffacb647cc1b7cbf8490403b8678b8a = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_8e7934d6e9137e8e3edc5172205d3294 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b579a745814f70898d347ea9380d0973 = $(`<div id="html_b579a745814f70898d347ea9380d0973" style="width: 100.0%; height: 100.0%;">Crowne Plaza Changi Airport<br/>Passengers: 13</div>`)[0];
+                popup_8e7934d6e9137e8e3edc5172205d3294.setContent(html_b579a745814f70898d347ea9380d0973);
+            
+        
+
+        marker_83ba71cb2629315f3297c02c08958859.bindPopup(popup_8e7934d6e9137e8e3edc5172205d3294)
+        ;
+
+        
+    
+    
+            marker_83ba71cb2629315f3297c02c08958859.bindTooltip(
+                `<div>
+                     Crowne Plaza Changi Airport (13 pax)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_83ba71cb2629315f3297c02c08958859.setIcon(icon_2ffacb647cc1b7cbf8490403b8678b8a);
+            
+    
+            var marker_6ddef4def103a964015f8fa4511b1b31 = L.marker(
+                [1.345, 103.96],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var div_icon_f84ed8305b6db215b908e1ab232116f9 = L.divIcon({
+  "html": "\n                \u003cdiv style=\"font-size: 12px; color: black; font-weight: bold;\"\u003e\n                    Crowne Plaza Changi Airport\u003cbr/\u003e13 pax\n                \u003c/div\u003e\n            ",
+  "className": "empty",
+});
+        
+    
+        var popup_087fd2aae767c89b7b1a77c06ba21a60 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_1cdfa8f7c6d5b430d5117f03b079a66f = $(`<div id="html_1cdfa8f7c6d5b430d5117f03b079a66f" style="width: 100.0%; height: 100.0%;">Crowne Plaza Changi Airport</div>`)[0];
+                popup_087fd2aae767c89b7b1a77c06ba21a60.setContent(html_1cdfa8f7c6d5b430d5117f03b079a66f);
+            
+        
+
+        marker_6ddef4def103a964015f8fa4511b1b31.bindPopup(popup_087fd2aae767c89b7b1a77c06ba21a60)
+        ;
+
+        
+    
+    
+                marker_6ddef4def103a964015f8fa4511b1b31.setIcon(div_icon_f84ed8305b6db215b908e1ab232116f9);
+            
+    
+            var marker_01e800718b75a71e4c9a917dd6a5e5f3 = L.marker(
+                [1.368, 104.015],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_db800a91458709d9a4075a89fea8ce04 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_9f40ab34ef89678f93a6929a2cc6bfed = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_cdb88558d81ccf85ab4e1d7e41d261bc = $(`<div id="html_cdb88558d81ccf85ab4e1d7e41d261bc" style="width: 100.0%; height: 100.0%;">Aerotel Singapore (Changi)<br/>Passengers: 13</div>`)[0];
+                popup_9f40ab34ef89678f93a6929a2cc6bfed.setContent(html_cdb88558d81ccf85ab4e1d7e41d261bc);
+            
+        
+
+        marker_01e800718b75a71e4c9a917dd6a5e5f3.bindPopup(popup_9f40ab34ef89678f93a6929a2cc6bfed)
+        ;
+
+        
+    
+    
+            marker_01e800718b75a71e4c9a917dd6a5e5f3.bindTooltip(
+                `<div>
+                     Aerotel Singapore (Changi) (13 pax)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_01e800718b75a71e4c9a917dd6a5e5f3.setIcon(icon_db800a91458709d9a4075a89fea8ce04);
+            
+    
+            var marker_fce546405f30204a8b21e4fd9c27597e = L.marker(
+                [1.368, 104.015],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var div_icon_e2f9feb06cf00c7a61a5a1779ce98875 = L.divIcon({
+  "html": "\n                \u003cdiv style=\"font-size: 12px; color: black; font-weight: bold;\"\u003e\n                    Aerotel Singapore (Changi)\u003cbr/\u003e13 pax\n                \u003c/div\u003e\n            ",
+  "className": "empty",
+});
+        
+    
+        var popup_c6c41dc27913f7de69f2533e443a6fec = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_5bdbd0ad1186ed33c554a01795ce8fab = $(`<div id="html_5bdbd0ad1186ed33c554a01795ce8fab" style="width: 100.0%; height: 100.0%;">Aerotel Singapore (Changi)</div>`)[0];
+                popup_c6c41dc27913f7de69f2533e443a6fec.setContent(html_5bdbd0ad1186ed33c554a01795ce8fab);
+            
+        
+
+        marker_fce546405f30204a8b21e4fd9c27597e.bindPopup(popup_c6c41dc27913f7de69f2533e443a6fec)
+        ;
+
+        
+    
+    
+                marker_fce546405f30204a8b21e4fd9c27597e.setIcon(div_icon_e2f9feb06cf00c7a61a5a1779ce98875);
+            
+    
+            var marker_fb750ad692b78a97f6b13f4d436d76a3 = L.marker(
+                [1.385, 103.92],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_803957059d5bcdf0839cc01eb318855e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_6deefd29fd0f0a9c31124a53e6a0f8e0 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_64efa381be0d1b543d54d1d9c8ce40ad = $(`<div id="html_64efa381be0d1b543d54d1d9c8ce40ad" style="width: 100.0%; height: 100.0%;">Harrods Hotel (East Coast)<br/>Passengers: 8</div>`)[0];
+                popup_6deefd29fd0f0a9c31124a53e6a0f8e0.setContent(html_64efa381be0d1b543d54d1d9c8ce40ad);
+            
+        
+
+        marker_fb750ad692b78a97f6b13f4d436d76a3.bindPopup(popup_6deefd29fd0f0a9c31124a53e6a0f8e0)
+        ;
+
+        
+    
+    
+            marker_fb750ad692b78a97f6b13f4d436d76a3.bindTooltip(
+                `<div>
+                     Harrods Hotel (East Coast) (8 pax)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_fb750ad692b78a97f6b13f4d436d76a3.setIcon(icon_803957059d5bcdf0839cc01eb318855e);
+            
+    
+            var marker_9930cc81ce0bf2e585a6cd7316b91736 = L.marker(
+                [1.385, 103.92],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var div_icon_0837489e78409160e13075715f52fdb9 = L.divIcon({
+  "html": "\n                \u003cdiv style=\"font-size: 12px; color: black; font-weight: bold;\"\u003e\n                    Harrods Hotel (East Coast)\u003cbr/\u003e8 pax\n                \u003c/div\u003e\n            ",
+  "className": "empty",
+});
+        
+    
+        var popup_90153189d746c6ac54f9fa104e24db9a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_4ae19fc91b62b99500b43dcc594f6c2e = $(`<div id="html_4ae19fc91b62b99500b43dcc594f6c2e" style="width: 100.0%; height: 100.0%;">Harrods Hotel (East Coast)</div>`)[0];
+                popup_90153189d746c6ac54f9fa104e24db9a.setContent(html_4ae19fc91b62b99500b43dcc594f6c2e);
+            
+        
+
+        marker_9930cc81ce0bf2e585a6cd7316b91736.bindPopup(popup_90153189d746c6ac54f9fa104e24db9a)
+        ;
+
+        
+    
+    
+                marker_9930cc81ce0bf2e585a6cd7316b91736.setIcon(div_icon_0837489e78409160e13075715f52fdb9);
+            
+    
+            var marker_56a82c880a92929229183219256c2388 = L.marker(
+                [1.405, 103.9],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_c45db751eaea7463a963b69ccff1c30e = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "blue",
+  "iconColor": "white",
+  "icon": "info-sign",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_26d8eef6c1b14452d5f21e467e70e9d7 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_f0710ffb5e5c1e540a042877478e1e38 = $(`<div id="html_f0710ffb5e5c1e540a042877478e1e38" style="width: 100.0%; height: 100.0%;">Parkroyal on Pickering<br/>Passengers: 5</div>`)[0];
+                popup_26d8eef6c1b14452d5f21e467e70e9d7.setContent(html_f0710ffb5e5c1e540a042877478e1e38);
+            
+        
+
+        marker_56a82c880a92929229183219256c2388.bindPopup(popup_26d8eef6c1b14452d5f21e467e70e9d7)
+        ;
+
+        
+    
+    
+            marker_56a82c880a92929229183219256c2388.bindTooltip(
+                `<div>
+                     Parkroyal on Pickering (5 pax)
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_56a82c880a92929229183219256c2388.setIcon(icon_c45db751eaea7463a963b69ccff1c30e);
+            
+    
+            var marker_59d8dffe47228355ef7b6d14e64a6ca5 = L.marker(
+                [1.405, 103.9],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var div_icon_0dad91259c5c9befde6a2ce5421a9279 = L.divIcon({
+  "html": "\n                \u003cdiv style=\"font-size: 12px; color: black; font-weight: bold;\"\u003e\n                    Parkroyal on Pickering\u003cbr/\u003e5 pax\n                \u003c/div\u003e\n            ",
+  "className": "empty",
+});
+        
+    
+        var popup_d9d4614a85e8ab2136e1d96355b5b58b = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ceb534bd87d3f9563e9a0ea652deacd8 = $(`<div id="html_ceb534bd87d3f9563e9a0ea652deacd8" style="width: 100.0%; height: 100.0%;">Parkroyal on Pickering</div>`)[0];
+                popup_d9d4614a85e8ab2136e1d96355b5b58b.setContent(html_ceb534bd87d3f9563e9a0ea652deacd8);
+            
+        
+
+        marker_59d8dffe47228355ef7b6d14e64a6ca5.bindPopup(popup_d9d4614a85e8ab2136e1d96355b5b58b)
+        ;
+
+        
+    
+    
+                marker_59d8dffe47228355ef7b6d14e64a6ca5.setIcon(div_icon_0dad91259c5c9befde6a2ce5421a9279);
+            
+    
+            var marker_b4ffaef35c6f45ca0e43875bb084169c = L.marker(
+                [1.283, 103.863],
+                {
+}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+            var icon_5a3a2d542fd052f861a3464a0a356cf4 = L.AwesomeMarkers.icon(
+                {
+  "markerColor": "green",
+  "iconColor": "white",
+  "icon": "flag",
+  "prefix": "glyphicon",
+  "extraClasses": "fa-rotate-0",
+}
+            );
+        
+    
+        var popup_595284a7a758f34f35a977c52080526e = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ecac9cc7ae812ae588dd8b8c009d4c1f = $(`<div id="html_ecac9cc7ae812ae588dd8b8c009d4c1f" style="width: 100.0%; height: 100.0%;">Marina Bay Sands (Destination)</div>`)[0];
+                popup_595284a7a758f34f35a977c52080526e.setContent(html_ecac9cc7ae812ae588dd8b8c009d4c1f);
+            
+        
+
+        marker_b4ffaef35c6f45ca0e43875bb084169c.bindPopup(popup_595284a7a758f34f35a977c52080526e)
+        ;
+
+        
+    
+    
+            marker_b4ffaef35c6f45ca0e43875bb084169c.bindTooltip(
+                `<div>
+                     Marina Bay Sands
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+                marker_b4ffaef35c6f45ca0e43875bb084169c.setIcon(icon_5a3a2d542fd052f861a3464a0a356cf4);
+            
+    
+            var poly_line_56c4b2c08aafac51945cd67fd924cf85 = L.polyline(
+                [[1.345, 103.96], [1.3581, 103.9875]],
+                {"bubblingMouseEvents": true, "color": "red", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "red", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+        var popup_38fd27f257465aa26a91b3aebf628183 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_b19909737c712daa26522590c43d2a3d = $(`<div id="html_b19909737c712daa26522590c43d2a3d" style="width: 100.0%; height: 100.0%;">Feeder_1: 13 pax, 3.89 km</div>`)[0];
+                popup_38fd27f257465aa26a91b3aebf628183.setContent(html_b19909737c712daa26522590c43d2a3d);
+            
+        
+
+        poly_line_56c4b2c08aafac51945cd67fd924cf85.bindPopup(popup_38fd27f257465aa26a91b3aebf628183)
+        ;
+
+        
+    
+    
+            var poly_line_e2372036798a41790de207d525e48b0a = L.polyline(
+                [[1.368, 104.015], [1.3581, 103.9875]],
+                {"bubblingMouseEvents": true, "color": "purple", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "purple", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+        var popup_b3d5b0bc7fe7d15c9dc60edc72b74926 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_3a5a7aabcb0e429facde7f0e3fbb1c18 = $(`<div id="html_3a5a7aabcb0e429facde7f0e3fbb1c18" style="width: 100.0%; height: 100.0%;">Feeder_2: 13 pax, 3.74 km</div>`)[0];
+                popup_b3d5b0bc7fe7d15c9dc60edc72b74926.setContent(html_3a5a7aabcb0e429facde7f0e3fbb1c18);
+            
+        
+
+        poly_line_e2372036798a41790de207d525e48b0a.bindPopup(popup_b3d5b0bc7fe7d15c9dc60edc72b74926)
+        ;
+
+        
+    
+    
+            var poly_line_e99bd7d18abc18b699e5ce47b5a8b9ef = L.polyline(
+                [[1.385, 103.92], [1.3581, 103.9875]],
+                {"bubblingMouseEvents": true, "color": "brown", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "brown", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+        var popup_e1f4b136982ffc8f1584b773bf33580a = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_e676e6b2ae68b1885248153586aa4e73 = $(`<div id="html_e676e6b2ae68b1885248153586aa4e73" style="width: 100.0%; height: 100.0%;">Feeder_3: 8 pax, 9.29 km</div>`)[0];
+                popup_e1f4b136982ffc8f1584b773bf33580a.setContent(html_e676e6b2ae68b1885248153586aa4e73);
+            
+        
+
+        poly_line_e99bd7d18abc18b699e5ce47b5a8b9ef.bindPopup(popup_e1f4b136982ffc8f1584b773bf33580a)
+        ;
+
+        
+    
+    
+            var poly_line_78705edbe611aa97d786fa9010d70748 = L.polyline(
+                [[1.405, 103.9], [1.3581, 103.9875]],
+                {"bubblingMouseEvents": true, "color": "pink", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "pink", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.7, "smoothFactor": 1.0, "stroke": true, "weight": 2}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+        var popup_4d459b8b8f5afb85ee22e58de900cd97 = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_30b77fbecb31ee238363d24c209e313a = $(`<div id="html_30b77fbecb31ee238363d24c209e313a" style="width: 100.0%; height: 100.0%;">Feeder_4: 5 pax, 12.69 km</div>`)[0];
+                popup_4d459b8b8f5afb85ee22e58de900cd97.setContent(html_30b77fbecb31ee238363d24c209e313a);
+            
+        
+
+        poly_line_78705edbe611aa97d786fa9010d70748.bindPopup(popup_4d459b8b8f5afb85ee22e58de900cd97)
+        ;
+
+        
+    
+    
+            var poly_line_ca0ca4007d9e92ffbf5918542fbe4a1d = L.polyline(
+                [[1.3581, 103.9875], [1.283, 103.863]],
+                {"bubblingMouseEvents": true, "color": "darkblue", "dashArray": null, "dashOffset": null, "fill": false, "fillColor": "darkblue", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.8, "smoothFactor": 1.0, "stroke": true, "weight": 4}
+            ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+    
+        var popup_b77220e49c011fcf55b9a346ce94570c = L.popup({
+  "maxWidth": "100%",
+});
+
+        
+            
+                var html_ac78e89ba0d8218a97667aa3eb23d50c = $(`<div id="html_ac78e89ba0d8218a97667aa3eb23d50c" style="width: 100.0%; height: 100.0%;">Coach route: 90 pax</div>`)[0];
+                popup_b77220e49c011fcf55b9a346ce94570c.setContent(html_ac78e89ba0d8218a97667aa3eb23d50c);
+            
+        
+
+        poly_line_ca0ca4007d9e92ffbf5918542fbe4a1d.bindPopup(popup_b77220e49c011fcf55b9a346ce94570c)
+        ;
+
+        
+    
+    
+            ant_path_2fb52e48c4aa951bf9dfc88135ac411a = L.polyline.antPath(
+              [[1.3581, 103.9875], [1.283, 103.863]],
+              {
+  "stroke": true,
+  "color": "darkblue",
+  "weight": 4,
+  "opacity": 0.8,
+  "lineCap": "round",
+  "lineJoin": "round",
+  "dashArray": [
+10,
+20,
+],
+  "dashOffset": null,
+  "fill": false,
+  "fillColor": "darkblue",
+  "fillOpacity": 0.2,
+  "fillRule": "evenodd",
+  "bubblingMouseEvents": true,
+  "smoothFactor": 1.0,
+  "noClip": false,
+  "paused": false,
+  "reverse": false,
+  "hardwareAcceleration": false,
+  "delay": 400,
+  "pulseColor": "#FFFFFF",
+}
+        ).addTo(map_1c87fe76705c6a64097b578a17adfd41);
+        
+</script>
+</html>
